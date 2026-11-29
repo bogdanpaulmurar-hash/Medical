@@ -12,6 +12,7 @@ import { AppointmentForm } from './AppointmentForm';
 import { MonthGrid } from './MonthGrid';
 import { hexHue } from '../colors';
 import { TimeGrid, type BlockInfo, type GridCol } from './TimeGrid';
+import { parseHash, setSub } from '../nav';
 
 type View = 'timeline' | 'week' | 'month' | 'list' | 'occupancy' | 'board';
 type Group = 'room' | 'attending' | 'receiving';
@@ -45,7 +46,11 @@ function remember(key: string, value: string) {
 
 export function Schedule() {
   const { t, prefs, rooms, cabinets, procedures, profiles, patients } = useApp();
-  const [view, setViewState] = useState<View>(() => stored('medsched-view', VIEWS, window.innerWidth < 700 ? 'timeline' : 'week'));
+  const [view, setViewState] = useState<View>(() => {
+    const h = parseHash();
+    if (h.page === 'schedule' && (VIEWS as readonly string[]).includes(h.sub ?? '')) return h.sub as View;
+    return stored('medsched-view', VIEWS, window.innerWidth < 700 ? 'timeline' : 'week');
+  });
   const [group, setGroupState] = useState<Group>(() => stored('medsched-group', ['room', 'attending', 'receiving'] as const, 'room'));
   const [listRange, setListRange] = useState<ListRange>('week');
   const [occDays, setOccDays] = useState<7 | 14 | 28>(7);
@@ -67,7 +72,23 @@ export function Schedule() {
   const setView = (v: View) => {
     setViewState(v);
     remember('medsched-view', v);
+    setSub('schedule', v);
   };
+  useEffect(() => {
+    const on = () => {
+      const h = parseHash();
+      if (h.page === 'schedule' && (VIEWS as readonly string[]).includes(h.sub ?? '')) {
+        setViewState(h.sub as View);
+        remember('medsched-view', h.sub as string);
+      }
+    };
+    window.addEventListener('hashchange', on);
+    window.addEventListener('subchange', on);
+    return () => {
+      window.removeEventListener('hashchange', on);
+      window.removeEventListener('subchange', on);
+    };
+  }, []);
   const setGroup = (g: Group) => {
     setGroupState(g);
     remember('medsched-group', g);

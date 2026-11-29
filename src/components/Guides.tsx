@@ -10,6 +10,7 @@ import { ExamTab } from './Exam';
 import { BiletTab } from './Bilet';
 const ReferateTab = lazy(() => import('./Referate').then((m) => ({ default: m.ReferateTab })));
 import { CATALOG_PROCEDURES } from '../data/catalog';
+import { GUIDE_TABS, parseHash, setSub } from '../nav';
 
 /** Text cu **îngroșat** și rânduri noi, cum vine din ghiduri. */
 function Rich({ text }: { text: string }) {
@@ -24,7 +25,26 @@ type Tab = 'pat' | 'dev' | 'sc' | 'ex' | 'bi' | 'rf';
 
 export function GuidesPage() {
   const { t, me } = useApp();
-  const [tab, setTab] = useState<Tab>('pat');
+  const [tab, setTabState] = useState<Tab>(() => {
+    const h = parseHash();
+    return h.page === 'guides' && (GUIDE_TABS as readonly string[]).includes(h.sub ?? '') ? (h.sub as Tab) : 'pat';
+  });
+  const setTab = (x: Tab) => {
+    setTabState(x);
+    setSub('guides', x);
+  };
+  useEffect(() => {
+    const on = () => {
+      const h = parseHash();
+      if (h.page === 'guides' && (GUIDE_TABS as readonly string[]).includes(h.sub ?? '')) setTabState(h.sub as Tab);
+    };
+    window.addEventListener('hashchange', on);
+    window.addEventListener('subchange', on);
+    return () => {
+      window.removeEventListener('hashchange', on);
+      window.removeEventListener('subchange', on);
+    };
+  }, []);
   const [guide, setGuide] = useState<GuideData | null>(null);
   const [devices, setDevices] = useState<DeviceData | null>(null);
   const [failed, setFailed] = useState(false);
