@@ -8,6 +8,7 @@
   --text: #13201f;
   --muted: #5b6b6a;
   --border: #d6dfdf;
+  --border-strong: #7f9492;
   --accent: #0f6b6b;
   --accent-text: #ffffff;
   --accent-soft: #d9efed;
@@ -22,6 +23,14 @@
   --nav-active-bg: #22504c;
   --nav-active-fg: #ffffff;
   --nav-accent: #8fe3d9;
+  --st-ok-bg: #dcf2e3;
+  --st-ok-fg: #14632e;
+  --st-warn-bg: #fdf0d2;
+  --st-warn-fg: #714b00;
+  --st-info-bg: #e2e9f8;
+  --st-info-fg: #2f4e93;
+  --st-danger-bg: #fbe3e1;
+  --st-danger-fg: #9b2119;
   --radius: 10px;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 5%);
   color-scheme: light;
@@ -35,6 +44,7 @@
     --text: #e6eeed;
     --muted: #9aaeac;
     --border: #2d3a39;
+    --border-strong: #5f7775;
     --accent: #4fb8b0;
     --accent-text: #08201e;
     --accent-soft: #173836;
@@ -49,6 +59,14 @@
     --nav-active-bg: #183230;
     --nav-active-fg: #ffffff;
     --nav-accent: #7ed7cd;
+    --st-ok-bg: #12301d;
+    --st-ok-fg: #7fdc9b;
+    --st-warn-bg: #33270b;
+    --st-warn-fg: #f2cd6e;
+    --st-info-bg: #172440;
+    --st-info-fg: #a3bdf5;
+    --st-danger-bg: #3a1714;
+    --st-danger-fg: #ff9b91;
     --shadow: none;
     color-scheme: dark;
   }
@@ -61,6 +79,7 @@
   --text: #e6eeed;
   --muted: #9aaeac;
   --border: #2d3a39;
+  --border-strong: #5f7775;
   --accent: #4fb8b0;
   --accent-text: #08201e;
   --accent-soft: #173836;
@@ -75,6 +94,14 @@
   --nav-active-bg: #183230;
   --nav-active-fg: #ffffff;
   --nav-accent: #7ed7cd;
+  --st-ok-bg: #12301d;
+  --st-ok-fg: #7fdc9b;
+  --st-warn-bg: #33270b;
+  --st-warn-fg: #f2cd6e;
+  --st-info-bg: #172440;
+  --st-info-fg: #a3bdf5;
+  --st-danger-bg: #3a1714;
+  --st-danger-fg: #ff9b91;
   --shadow: none;
   color-scheme: dark;
 }
@@ -234,10 +261,13 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; color: inh
 .appt.status-done { border-left-color: var(--ok); }
 .appt.status-in_progress { border-left-color: #c77c02; }
 
-.badge { font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
-.badge-confirmed { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.badge-done { color: var(--ok); }
-.badge-cancelled, .badge-no_show { color: var(--muted); }
+.badge { font-size: 0.78rem; font-weight: 600; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--st-info-bg); color: var(--st-info-fg); border: 0; white-space: nowrap; }
+.badge-planned { background: var(--st-info-bg); color: var(--st-info-fg); }
+.badge-confirmed { background: var(--st-ok-bg); color: var(--st-ok-fg); }
+.badge-in_progress { background: var(--st-warn-bg); color: var(--st-warn-fg); }
+.badge-done { background: var(--surface-2); color: var(--st-ok-fg); box-shadow: inset 0 0 0 1px var(--st-ok-fg); }
+.badge-cancelled { background: var(--st-danger-bg); color: var(--st-danger-fg); }
+.badge-no_show { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-strong, var(--border)); }
 
 /* ---------- modal ---------- */
 .modal {
@@ -834,3 +864,19 @@ button.sc-card .muted { white-space: normal; }
   .s-out:hover { background: var(--nav-active-bg); color: var(--nav-active-fg); }
   .sidebar :focus-visible { outline-color: var(--nav-accent); }
 }
+
+/* ---------- v5.0: butoane și câmpuri mai vizibile, benzi compacte ---------- */
+input:not([type='checkbox']):not([type='range']), select, textarea { border-color: var(--border-strong); border-width: 1.5px; }
+input:not([type='checkbox']):not([type='range']):focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent); }
+button.secondary { border-color: var(--border-strong); }
+button.ghost { color: var(--accent); }
+button.ghost:hover { background: var(--accent-soft); }
+button { border-radius: 10px; }
+button.primary:hover { filter: brightness(1.08); }
+@media (pointer: coarse) {
+  button:not(.small):not(.chip):not(.link):not(.tab):not(.s-out) { min-height: 2.75rem; }
+}
+.demo-banner, .test-banner { padding: 0.3rem 0.75rem; font-size: 0.8rem; line-height: 1.35; }
+.demo-banner button.link { min-height: 0; }
+.range-title { font-size: 1.15rem; }
+.page > h1, .page section > h1 { font-size: 1.45rem; letter-spacing: -0.01em; }
