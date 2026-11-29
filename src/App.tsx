@@ -11,8 +11,8 @@ import { GuidesPage } from './components/Guides';
 import { IS_TEST } from './envKey';
 import { SetPasswordScreen } from './components/PasswordForm';
 import { DemoApi } from './data/demoApi';
-
-type Page = 'schedule' | 'patients' | 'guides' | 'search' | 'history' | 'settings' | 'help';
+import { Sidebar, TabBar } from './components/Nav';
+import { parseHash, type Page } from './nav';
 
 export default function App() {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
@@ -33,8 +33,7 @@ export default function App() {
 }
 
 function pageFromHash(): Page {
-  const h = window.location.hash.replace('#', '');
-  return (['schedule', 'patients', 'guides', 'search', 'history', 'settings', 'help'] as Page[]).includes(h as Page) ? (h as Page) : 'schedule';
+  return parseHash().page;
 }
 
 function Shell() {
@@ -59,18 +58,10 @@ function Shell() {
     );
   }
 
-  const nav: { id: Page; label: string }[] = [
-    { id: 'schedule', label: t('navSchedule') },
-    { id: 'patients', label: t('navPatients') },
-    { id: 'guides', label: t('navGuides') },
-    { id: 'search', label: t('navSearch') },
-    { id: 'history', label: t('navHistory') },
-    { id: 'settings', label: t('navSettings') },
-    { id: 'help', label: t('navHelp') },
-  ];
-
   return (
-    <>
+    <div className="app-shell">
+      <Sidebar page={page} versionTip={__APP_VERSION__} release={__APP_RELEASE__} />
+      <div className="app-col">
       {IS_TEST && <div className="test-banner" role="note">{t('testBanner')}</div>}
       {api.mode === 'demo' && (
         <div className="demo-banner" role="note">
@@ -93,13 +84,6 @@ function Shell() {
           <span className="ver-pill" title={__APP_VERSION__}>v{__APP_RELEASE__}</span>
           {settings.clinic_name && <span className="muted small clinic">{settings.clinic_name}</span>}
         </div>
-        <nav aria-label="main">
-          {nav.map((n) => (
-            <a key={n.id} href={`#${n.id}`} aria-current={page === n.id ? 'page' : undefined}>
-              {n.label}
-            </a>
-          ))}
-        </nav>
         <div className="me">
           <span className="muted small">{me?.full_name || me?.email}</span>
           <button className="ghost" onClick={() => void api.signOut()}>
@@ -116,6 +100,8 @@ function Shell() {
         {page === 'settings' && <SettingsPage />}
         {page === 'help' && <Help />}
       </main>
-    </>
+      </div>
+      <TabBar page={page} />
+    </div>
   );
 }
